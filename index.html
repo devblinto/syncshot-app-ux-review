@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="t-blinto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncShot: mac app experience review · Blinto</title>
+<meta name="claude:search" content="A 25-slide review of the SyncShot for Mac app by Blinto, on the problems a photographer meets when copying and backing up camera cards. Each slide shows one finding with a marked-up app screenshot, its priority and what it means for photographers, followed by smaller issues, a design estimate and feature ideas. It works like a slide deck or presentation: move with the arrow keys or the on-screen buttons.">
+<style>
+  /* ---------- Themes ---------- */
+  :root, .t-blinto {
+    /* Blinto brand (blinto.co): off-white paper, ink #1A1A1A, blue #0071E3, hairline grids, pixel mosaic.
+       Report fonts are system UI fonts, not the website's display fonts. */
+    --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Bengali", sans-serif;
+    --display-weight: 600; --display-tracking: -0.022em;
+    --paper: #f5f5f7; --paper-2: #e8e8ed; --ink: #1a1a1a; --ink-2: #3d3d3f; --ink-3: #686868; --line: #d8d8d8;
+    --accent: #0071e3;
+    --cover-bg: #f5f5f7; --cover-ink: #1a1a1a; --cover-ink-2: #686868; --cover-rule: #0071e3;
+    --band-bg: #1a1a1a; --band-ink: #ffffff; --band-ink-2: rgba(255,255,255,0.66);
+    --mark: #6d28d9;
+    --tile: #e8e8ed; --tile-tag: #ffffff; --tile-tag-ink: #1a1a1a; --chip-radius: 3px;
+  }
+  [data-theme="studio"] {
+    --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Bengali", sans-serif;
+    --display-weight: 650; --display-tracking: -0.025em;
+    --paper: #ffffff; --paper-2: #f4f5f7; --ink: #0f1419; --ink-2: #3f4852; --ink-3: #6b7480; --line: #e4e7eb;
+    --accent: #0f5c4d;
+    --cover-bg: #ffffff; --cover-ink: #0f1419; --cover-ink-2: #5a636e; --cover-rule: #0f5c4d;
+    --band-bg: #0f5c4d; --band-ink: #ffffff; --band-ink-2: rgba(255,255,255,0.74);
+    --mark: #6d28d9;
+    --tile: #eef0f3; --tile-tag: #ffffff; --tile-tag-ink: #0f1419; --chip-radius: 99px;
+  }
+  [data-theme="editorial"] {
+    --font-display: "New York", ui-serif, "Iowan Old Style", "Charter", Georgia, "Times New Roman", "Noto Serif Bengali", serif;
+    --display-weight: 600; --display-tracking: -0.015em;
+    --paper: #f8f6f1; --paper-2: #efebe3; --ink: #1c1a17; --ink-2: #4a463f; --ink-3: #736d63; --line: #ddd7cc;
+    --accent: #23412f;
+    --cover-bg: #f8f6f1; --cover-ink: #1c1a17; --cover-ink-2: #6a645a; --cover-rule: #1c1a17;
+    --band-bg: #23412f; --band-ink: #f8f6f1; --band-ink-2: rgba(248,246,241,0.74);
+    --mark: #7e22ce;
+    --tile: #ebe6dc; --tile-tag: #f8f6f1; --tile-tag-ink: #1c1a17; --chip-radius: 99px;
+  }
+  [data-theme="contrast"] {
+    --display-weight: 700; --display-tracking: -0.03em;
+    --paper: #ffffff; --paper-2: #f2f3f5; --ink: #111315; --ink-2: #3d4248; --ink-3: #6a7077; --line: #e3e5e8;
+    --accent: #111315;
+    --cover-bg: #111315; --cover-ink: #f5f5f2; --cover-ink-2: #a3a8ae; --cover-rule: #d4ff3f;
+    --band-bg: #111315; --band-ink: #f5f5f2; --band-ink-2: #a3a8ae;
+    --mark: #a21caf;
+    --tile: #1b1d21; --tile-tag: #2b2e33; --tile-tag-ink: #f5f5f2; --chip-radius: 99px;
+  }
+  /* Priority colours: identical in every theme, used for priority only. */
+  :root {
+    --urgent: #b42318; --urgent-ink: #ffffff;
+    --high: #f0a700;   --high-ink: #261a00;
+    --medium: #1d5fb8; --medium-ink: #ffffff;
+    --low: #5b6472;    --low-ink: #ffffff;
+  }
+
+  /* ---------- Base ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #1d2025; }
+  body { font-family: var(--font-body); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html[lang="bn"] body { line-height: 1.7; }
+  .deck { display: block; }
+
+  /* Slide canvas: 16:9; every size in container units so screen and print match. */
+  .slide { container-type: inline-size; position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; margin: 0 auto; background: var(--paper); color: var(--ink); overflow: hidden; display: flex; flex-direction: column; padding: 3.6cqw 5.5cqw 3cqw; }
+  .js .slide { display: none; }
+  .js .slide.is-current { display: flex; }
+  .js .deck { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+  h1, h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); }
+  .slide h1 { font-size: 5.2cqw; line-height: 1.04; margin: 0; }
+  .slide h2 { font-size: 2.75cqw; line-height: 1.16; margin: 0 0 2cqw; max-width: 74cqw; text-wrap: balance; }
+  .slide p, .slide li, .slide td, .slide th { font-size: 1.42cqw; line-height: 1.55; }
+  .small, .slide p.small { font-size: 1.08cqw; color: var(--ink-3); }
+  .kicker { display: flex; align-items: center; gap: 1cqw; font-size: 1.05cqw; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 1.2cqw; font-weight: 600; }
+  .kicker::before { content: ""; width: 2.2cqw; height: 0.14cqw; background: var(--accent); }
+
+  /* Running header and footer */
+  .slide-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.6cqw; font-size: 1cqw; color: var(--ink-3); letter-spacing: 0.02em; }
+  .logo { display: block; height: 1.5cqw; width: 5.03cqw; color: var(--ink); flex: none; }
+  .slide-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-size: 0.98cqw; color: var(--ink-3); padding-top: 1cqw; border-top: 1px solid var(--line); }
+  .slide-foot .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Cover ---------- */
+  .cover { background: var(--cover-bg); color: var(--cover-ink); padding: 4.4cqw 5.5cqw; }
+  .cover .slide-head { color: var(--cover-ink-2); margin-bottom: 0; }
+  .cover .logo { color: var(--cover-ink); height: 2.2cqw; width: 7.38cqw; }
+  .cover .cover-main { margin: auto 0; }
+  .cover .eyebrow { font-size: 1.25cqw; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cover-ink-2); margin: 0 0 2cqw; font-weight: 600; }
+  .cover h1 { font-size: 6.4cqw; max-width: 72cqw; text-wrap: balance; }
+  .cover .sub { font-size: 1.9cqw; color: var(--cover-ink-2); margin: 2cqw 0 0; max-width: 60cqw; line-height: 1.4; }
+  .cover .rule { width: 8cqw; height: 0.35cqw; background: var(--cover-rule); margin-bottom: 3cqw; }
+  .cover .meta { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 6cqw; border-top: 1px solid color-mix(in srgb, var(--cover-ink) 18%, transparent); padding-top: 1.6cqw; }
+  .cover .meta div { font-size: 1.25cqw; line-height: 1.5; }
+  .cover .meta b { display: block; font-size: 0.95cqw; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cover-ink-2); font-weight: 600; margin-bottom: 0.3cqw; }
+  [data-theme="editorial"] .cover h1 { font-weight: 500; font-size: 6.8cqw; }
+  [data-theme="editorial"] .cover .rule { height: 0.12cqw; width: 100%; margin-bottom: 4cqw; }
+  [data-theme="editorial"] .cover .eyebrow { font-style: italic; text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-size: 1.7cqw; font-weight: 400; }
+
+  /* Blinto brand details */
+  .mosaic { display: none; }
+  .t-blinto .mosaic { display: grid; grid-template-columns: repeat(8, 2.4cqw); grid-auto-rows: 2.4cqw; position: absolute; right: 5.5cqw; top: 11cqw; }
+  .mosaic i { display: block; }
+  .mosaic .b { background: #0071e3; } .mosaic .l { background: #298dff; } .mosaic .o { background: #e66a2c; }
+  .mosaic .y { background: #eab800; } .mosaic .p { background: #eaa4c0; } .mosaic .g { background: #e0e0e6; }
+  .t-blinto .cover h1 { max-width: 62cqw; }
+  .t-blinto .cards { gap: 0; border: 1px solid var(--line); background: #fff; }
+  .t-blinto .card { border-top: 0; border-right: 1px solid var(--line); padding: 2cqw 2cqw 2.4cqw; }
+  .t-blinto .card:last-child { border-right: 0; }
+  .t-blinto .card .cn { color: var(--ink-3); }
+  .t-blinto .divider .stage-no { color: #298dff; }
+  .t-blinto .band .kicker::before { background: #298dff; }
+  [data-theme="contrast"] .band .kicker::before { background: #d4ff3f; }
+  .t-blinto .finding .fnum { color: var(--ink); }
+
+  /* ---------- Band slides: short version, stage dividers, closing ---------- */
+  .band { background: var(--band-bg); color: var(--band-ink); }
+  .band .kicker, .band .slide-head, .band .slide-foot { color: var(--band-ink-2); }
+  .band .kicker::before { background: var(--band-ink); }
+  .band .logo { color: var(--band-ink); }
+  [data-theme="contrast"] .band .kicker::before { background: #d4ff3f; }
+  .band .slide-foot { border-top-color: color-mix(in srgb, var(--band-ink) 20%, transparent); }
+  .divider .stage-no { font-family: var(--font-display); font-size: 11cqw; line-height: 1; font-weight: 300; color: var(--band-ink-2); margin-top: auto; letter-spacing: -0.04em; }
+  .divider h2 { font-size: 5cqw; max-width: 70cqw; margin: 1cqw 0 1.4cqw; }
+  .divider p { font-size: 1.8cqw; max-width: 56cqw; color: var(--band-ink-2); margin: 0 0 auto; }
+
+  .short h2 { font-size: 3.5cqw; max-width: 80cqw; }
+  .top3 { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; margin: auto 0 1.4cqw; }
+  .top3 li { border-top: 0.16cqw solid var(--band-ink); padding-top: 1.2cqw; font-size: 1.55cqw; line-height: 1.45; display: flex; flex-direction: column; align-items: flex-start; gap: 1cqw; }
+  .top3 .n { font-family: var(--font-display); font-size: 2.2cqw; font-weight: 400; color: var(--band-ink-2); }
+
+  /* ---------- Content blocks ---------- */
+  .points { margin: 0; padding: 0; list-style: none; max-width: 78cqw; }
+  .points li { display: grid; grid-template-columns: 15cqw 1fr; gap: 2cqw; padding: 1.3cqw 0; border-top: 1px solid var(--line); }
+  .points li:last-child { border-bottom: 1px solid var(--line); }
+  .points b { color: var(--ink-3); font-weight: 600; font-size: 1.05cqw; letter-spacing: 0.1em; text-transform: uppercase; padding-top: 0.3cqw; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; margin-top: 1cqw; }
+  .card { border-top: 0.16cqw solid var(--ink); padding-top: 1.4cqw; }
+  .card .cn { display: block; font-family: var(--font-display); font-size: 1.3cqw; color: var(--accent); margin-bottom: 1.4cqw; font-variant-numeric: tabular-nums; }
+  .card h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.8cqw; line-height: 1.25; margin: 0 0 0.9cqw; letter-spacing: var(--display-tracking); }
+  .card p { margin: 0; color: var(--ink-2); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 1.05cqw 1.4cqw 1.05cqw 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  thead th { color: var(--ink-3); font-weight: 600; font-size: 1.02cqw; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--ink); }
+  td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; width: 11cqw; padding-right: 0; }
+  td.n { font-family: var(--font-display); font-size: 1.9cqw; }
+  td.n.zero { color: var(--ink-3); opacity: 0.45; }
+  td.where { color: var(--ink-3); white-space: nowrap; }
+  .legend td:first-child { width: 14cqw; }
+
+  /* Priority chip: word + icon + colour, never colour alone. */
+  .chip { display: inline-flex; align-items: center; gap: 0.55cqw; font-family: var(--font-body); font-weight: 650; font-size: 1.05cqw; letter-spacing: 0.02em; padding: 0.38cqw 0.95cqw 0.38cqw 0.8cqw; border-radius: var(--chip-radius, 99px); white-space: nowrap; line-height: 1.2; }
+  .chip::before { font-size: 0.9cqw; }
+  .chip.urgent { background: var(--urgent); color: var(--urgent-ink); } .chip.urgent::before { content: "▲"; }
+  .chip.high   { background: var(--high);   color: var(--high-ink); }   .chip.high::before   { content: "●"; }
+  .chip.medium { background: var(--medium); color: var(--medium-ink); } .chip.medium::before { content: "◐"; }
+  .chip.low    { background: var(--low);    color: var(--low-ink); }    .chip.low::before    { content: "○"; }
+
+  /* ---------- Finding slide ---------- */
+  .finding .meta-row { display: flex; align-items: center; gap: 1.2cqw; margin-bottom: 1.1cqw; }
+  .finding .fnum { font-family: var(--font-display); font-size: 1.5cqw; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .finding .where { font-size: 1.1cqw; color: var(--ink-3); }
+  .finding h2 { margin-bottom: 2cqw; }
+  .finding .body { display: grid; grid-template-columns: 54fr 46fr; gap: 3.4cqw; flex: 1; min-height: 0; }
+  .finding .body.phone-shot { grid-template-columns: 38cqw 1fr; }
+  .finding .text { display: flex; flex-direction: column; }
+  .finding .text section { padding: 0 0 1.1cqw; }
+  .finding .text h3 { font-size: 1cqw; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 0.35cqw; font-weight: 600; font-family: var(--font-body); }
+  .finding .text p { margin: 0; }
+  .finding .text .lead { font-size: 1.5cqw; }
+  .finding .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; margin-top: auto; padding-top: 1cqw; border-top: 1px solid var(--line); }
+  .finding .facts div { font-size: 1.1cqw; color: var(--ink-2); line-height: 1.45; }
+  .finding .facts b { display: block; font-size: 0.92cqw; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin-bottom: 0.2cqw; }
+
+  /* Annotated screenshot */
+  figure.shot { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+  .finding .body.phone-shot figure.shot { flex-direction: row; gap: 2cqw; align-items: flex-start; }
+  /* Screenshot tile: the screenshot sits on a rounded tile with a label, like a video call tile or a slide with a framed screenshot. */
+  .frame { position: relative; width: 100%; background: var(--tile); border-radius: 1.2cqw; padding: 1.2cqw 1.2cqw 3.4cqw; text-align: center; flex: none; }
+  .frame.phone { width: 19cqw; padding-bottom: 3.4cqw; }
+  .pic { position: relative; display: inline-block; vertical-align: top; max-width: 100%; }
+  .frame img { display: block; max-width: 100%; max-height: 23cqw; width: auto; height: auto; border-radius: 0.6cqw; box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 0.4cqw 1.4cqw rgba(0,0,0,0.10); }
+  .frame.phone img { max-height: 25cqw; border-radius: 1.3cqw; }
+  .frame .tag { position: absolute; left: 1.2cqw; bottom: 0.85cqw; display: inline-flex; align-items: center; gap: 0.6cqw; padding: 0.3cqw 0.9cqw; border-radius: 99px; background: var(--tile-tag); color: var(--tile-tag-ink); font-size: 0.95cqw; font-weight: 550; line-height: 1.3; }
+  .frame .tag::before { content: ""; width: 0.6cqw; height: 0.6cqw; border-radius: 50%; background: var(--mark); }
+  .mark-box { position: absolute; border: 0.22cqw solid var(--mark); border-radius: 0.5cqw; box-shadow: 0 0 0 0.14cqw #fff; }
+  .marker { position: absolute; transform: translate(-50%, -50%); width: 2.1cqw; height: 2.1cqw; border-radius: 50%; background: var(--mark); color: #fff; font: 700 1.1cqw/1 var(--font-body); display: grid; place-items: center; box-shadow: 0 0 0 0.2cqw #fff, 0 0.3cqw 0.8cqw rgba(0,0,0,0.25); }
+  figcaption { margin-top: 1.1cqw; }
+  .phone-shot figcaption { margin-top: 0.6cqw; }
+  figcaption ol { margin: 0; padding: 0; list-style: none; counter-reset: k; }
+  figcaption li { counter-increment: k; display: flex; gap: 0.8cqw; font-size: 1.18cqw !important; line-height: 1.45; margin-bottom: 0.45cqw; }
+  figcaption li::before { content: counter(k); flex: none; width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: var(--mark); color: #fff; font-size: 0.85cqw; font-weight: 700; display: grid; place-items: center; margin-top: 0.12cqw; }
+
+  /* How you compare (optional benchmark slide) */
+  table.compare td, table.compare th { font-size: 1.25cqw; }
+  table.compare td:first-child { color: var(--ink-2); width: 24cqw; }
+  table.compare th:nth-child(2), table.compare td.us { font-weight: 600; }
+  table.compare td.behind, .behind-key { background: var(--paper-2); }
+  table.compare td.behind { padding-left: 1cqw; box-shadow: inset 0.25cqw 0 0 var(--ink); }
+  .behind-key { padding: 0.1cqw 0.5cqw; color: var(--ink); }
+  .compare-note { margin-top: 1.6cqw; }
+
+  /* Next step */
+  .closing h2 { font-size: 4.2cqw; max-width: 64cqw; margin-top: auto; }
+  .closing .contact { margin-bottom: auto; font-size: 1.6cqw; color: var(--band-ink-2); line-height: 1.6; }
+  .closing .contact b { color: var(--band-ink); font-weight: 600; }
+
+  /* ---------- Screen controls ---------- */
+  .controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 6px; align-items: center; z-index: 5; font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px; border-radius: 14px; background: rgba(20,22,26,0.82); opacity: 0; transition: opacity .25s; }
+  .controls.show, .controls:focus-within, .controls:hover { opacity: 1; }
+  .controls button { min-width: 44px; min-height: 44px; border-radius: 10px; border: 0; background: transparent; color: #fff; font-size: 20px; cursor: pointer; }
+  .controls button:hover { background: rgba(255,255,255,0.12); }
+  .controls button:focus-visible { outline: 3px solid #8ab4ff; outline-offset: 2px; }
+  .controls .count { color: #fff; font-size: 13px; padding: 0 8px; font-variant-numeric: tabular-nums; opacity: .8; }
+  .progress { position: fixed; left: 0; top: 0; height: 3px; background: #8ab4ff; z-index: 5; transition: width .2s; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .no-js .controls, .no-js .progress { display: none; }
+  .no-js .slide { margin-bottom: 2vh; }
+  @media (prefers-reduced-motion: no-preference) { .js .slide.is-current { animation: fade .2s ease-out; } @keyframes fade { from { opacity: .5 } to { opacity: 1 } } }
+
+  /* ---------- Narrow screens: readable single column ---------- */
+  @media screen and (max-width: 900px) {
+    .slide, .js .slide.is-current { width: 100vw; aspect-ratio: auto; min-height: 100vh; padding: 64px 20px 24px; container-type: normal; }
+    .slide h1, .cover h1 { font-size: 34px; } .slide h2, .short h2, .divider h2, .closing h2 { font-size: 24px; max-width: none; }
+    .slide p, .slide li, .slide td, .slide th, figcaption li, .finding .text .lead, .top3 li, .cover .sub, .cover .meta div, .closing .contact, .divider p { font-size: 16px !important; }
+    .kicker, .small, .slide-foot, .slide-head, .chip, .finding .where, .finding .fnum, .finding .text h3, thead th, .cover .eyebrow, .cover .meta b, .points b, .finding .facts div, .finding .facts b, .card .cn { font-size: 13px; }
+    td.n { font-size: 18px; } .divider .stage-no { font-size: 64px; } .card h3 { font-size: 18px; } .top3 .n { font-size: 22px; }
+    .finding .body, .finding .body.phone-shot, .cards, .top3, .cover .meta, .points li { grid-template-columns: 1fr; }
+    .finding .body.phone-shot figure.shot { flex-direction: column; }
+    .frame, .frame.phone { width: 100%; padding: 10px 10px 40px; border-radius: 14px; } .frame img, .frame.phone img { max-height: 70vh; } .frame .tag { font-size: 12px; left: 10px; bottom: 9px; }
+    .marker { width: 26px; height: 26px; font-size: 13px; } figcaption li::before { width: 20px; height: 20px; font-size: 11px; }
+    .slide-head { margin-bottom: 20px; } .finding .facts { flex-direction: column; gap: 8px; } td.where { white-space: normal; }
+  }
+
+  /* ---------- Print / PDF: every slide, one per 16:9 page ---------- */
+  @page { size: 13.333in 7.5in; margin: 0; }
+  @media print {
+    html, body { background: #fff; }
+    .controls, .progress, .live { display: none !important; }
+    .deck, .js .deck { display: block !important; min-height: 0 !important; }
+    .slide, .js .slide { display: flex !important; width: 13.333in; height: 7.5in; aspect-ratio: auto; margin: 0; break-after: page; page-break-after: always; animation: none !important; }
+  }
+
+  .finding .text ul.found { margin: 0; padding-left: 1.2em; }
+  .finding .text ul.found li { font-size: 1.32cqw; line-height: 1.4; margin: 0 0 0.45cqw; }
+  .finding .text ul.found li::marker { color: var(--accent); }
+  .finding .text section.why { background: var(--tile); border-radius: 0.8cqw; padding: 1cqw 1.2cqw; margin: 0.4cqw 0 1.1cqw; }
+  .keyrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; margin: 0 0 1.6cqw; }
+  .keyrow p { margin: 0.6cqw 0 0; font-size: 1.15cqw; color: var(--ink-2); line-height: 1.4; }
+  .glance-compact td, .glance-compact th { padding-top: 0.45cqw; padding-bottom: 0.45cqw; }
+  .glance-compact tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
+  @media (max-width: 900px) { .keyrow { grid-template-columns: 1fr 1fr; } .keyrow p { font-size: 14px; } }
+  @media (max-width: 900px) { .finding .text ul.found li { font-size: 16px; } }
+</style>
+</head>
+<body class="no-js">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="blinto-logo" viewBox="0 0 120.71 36"><path fill="currentColor" d="M32.4838 16.0096C34.6775 14.3654 36.0533 11.7638 36.0533 8.89183C36.0479 3.99159 32.0558 0 27.1429 0C23.9471 0 21.0763 1.69832 19.5 4.33233C17.9238 1.69832 15.0529 0 11.8571 0C6.94417 0 2.95208 3.99159 2.95208 8.89724C2.95208 11.7638 4.32792 14.3708 6.52167 16.015C2.62708 17.5673 0 21.348 0 25.6316C0 31.3486 4.65833 36 10.3838 36C14.2513 36 17.7125 33.869 19.5 30.6022C21.2875 33.8744 24.7488 36 28.6163 36C34.3417 35.9946 39 31.3486 39 25.6316C39 21.348 36.3729 17.5673 32.4838 16.0096ZM20.9679 7.30168C21.6938 4.48918 24.2342 2.52584 27.1429 2.52584C30.6583 2.52584 33.5183 5.38161 33.5183 8.89183C33.5183 11.7963 31.5521 14.3329 28.7354 15.0577C28.2208 15.1929 27.6792 15.2578 27.1375 15.2578H20.7675V8.89724C20.7675 8.35637 20.8325 7.81551 20.9679 7.30168ZM5.48167 8.89724C5.48167 5.38702 8.34167 2.53125 11.8571 2.53125C14.7658 2.53125 17.3063 4.49459 18.0321 7.30709C18.1675 7.82091 18.2325 8.36178 18.2325 8.90264V15.2686H11.8571C11.3154 15.2686 10.7792 15.2037 10.2646 15.0685C7.44792 14.3383 5.48167 11.8017 5.48167 8.89724ZM17.9888 27.5895C17.095 31.0511 13.9696 33.4688 10.3838 33.4688C6.05583 33.4688 2.535 29.9531 2.535 25.6316C2.535 22.0511 4.95625 18.9303 8.42292 18.0379C9.05667 17.8756 9.7175 17.7945 10.3892 17.7945H11.8625H18.2379V25.6316C18.2325 26.2969 18.1513 26.9567 17.9888 27.5895ZM28.6163 33.4688C25.0304 33.4688 21.905 31.0511 21.0113 27.5895C20.8488 26.9567 20.7675 26.2969 20.7675 25.6262V17.7891H27.1429H28.6163C29.2825 17.7891 29.9433 17.8702 30.5771 18.0325C34.0438 18.9249 36.465 22.0457 36.465 25.6262C36.465 29.9531 32.9442 33.4688 28.6163 33.4688Z M54.1362 14.1271C52.6903 14.1271 51.3382 14.5129 50.1699 15.1944V5.99979H46.2V22.0633C46.2 24.9984 47.7973 27.5657 50.1699 28.9322C51.3382 29.6137 52.6903 29.9995 54.1362 29.9995C58.5208 29.9995 62.0724 26.4479 62.0724 22.0633C62.0724 17.6788 58.5172 14.1271 54.1362 14.1271ZM54.1362 26.0296C51.9511 26.0296 50.1699 24.2484 50.1699 22.0633C50.1699 19.8783 51.9511 18.0934 54.1362 18.0934C56.3213 18.0934 58.1061 19.8783 58.1061 22.0633C58.1061 24.2484 56.3213 26.0296 54.1362 26.0296Z M112.773 14.1274C108.389 14.1274 104.837 17.679 104.837 22.0636C104.837 26.4482 108.389 29.9998 112.773 29.9998C117.158 29.9998 120.71 26.4482 120.71 22.0636C120.71 17.679 117.158 14.1274 112.773 14.1274ZM112.773 26.0299C110.585 26.0299 108.803 24.2487 108.803 22.0636C108.803 19.8749 110.585 18.0937 112.773 18.0937C114.958 18.0937 116.74 19.8749 116.74 22.0636C116.74 24.2487 114.962 26.0299 112.773 26.0299Z M77.4991 14.1241H73.5328V30.0001H77.4991V14.1241Z M77.4991 9.93391C77.4991 11.0337 76.6121 11.9207 75.516 11.9207C74.4234 11.9207 73.5328 11.0337 73.5328 9.93391C73.5328 8.84137 74.4234 7.95076 75.516 7.95076C76.6121 7.95076 77.4991 8.84137 77.4991 9.93391Z M71.3277 26.2387V29.9995H69.002C67.5056 29.9995 66.3302 29.5344 65.5081 28.6041C64.6896 27.6738 64.2785 26.3649 64.2785 24.6702V5.99977H68.2448V24.7063C68.2448 25.1967 68.353 25.5753 68.5657 25.8385C68.7785 26.1053 69.0777 26.2351 69.4708 26.2351H71.3277V26.2387Z M99.5561 18.0932V24.7097C99.5561 25.2037 99.6642 25.5751 99.8806 25.8419C100.09 26.1051 100.389 26.2386 100.782 26.2386H102.643V29.9993H100.32C98.8205 29.9993 97.645 29.5378 96.8229 28.6075C96.0044 27.6772 95.5934 26.3648 95.5934 24.6737V10.157H99.5597V14.1269H102.643V18.0932H99.5561Z M93.3732 20.9602V29.9998H89.4069V20.9602C89.4069 19.8425 88.7543 18.8256 87.7447 18.3605C87.3625 18.1838 86.9586 18.0937 86.5404 18.0937C86.1221 18.0937 85.7219 18.1838 85.3433 18.3533C84.3264 18.8256 83.6738 19.8425 83.6738 20.9602V29.9998H79.7039V20.9602C79.7039 18.2091 81.3301 15.8365 83.6738 14.7584C84.5464 14.3509 85.5163 14.1274 86.5404 14.1274C87.5644 14.1274 88.5343 14.3509 89.4069 14.7584C91.7434 15.8365 93.3732 18.2091 93.3732 20.9602Z"/></symbol></svg>
+<div class="progress" aria-hidden="true"></div>
+<p class="live sr-only" aria-live="polite"></p>
+<main class="deck">
+  <section class="slide cover" id="cover" aria-labelledby="t-cover">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Mac app experience review</span></div>
+    <div class="mosaic" aria-hidden="true"><i></i><i></i><i class="g"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="o"></i><i class="y"></i><i></i><i></i><i></i><i class="g"></i><i class="b"></i><i class="l"></i><i class="p"></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="g"></i><i class="b"></i><i class="y"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i class="g"></i><i class="l"></i><i class="b"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="g"></i><i class="l"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="g"></i></div>
+    <div class="cover-main">
+      <div class="rule"></div>
+      <p class="eyebrow">Prepared for SyncShot</p>
+      <h1 id="t-cover">SyncShot for Mac: UI and UX review</h1>
+      <p class="sub">What it is like for a photographer to copy and back up a shoot with the app. Version 1, draft for review.</p>
+    </div>
+    <div class="meta"><div><b>App</b>SyncShot 0.5.21 for macOS</div><div><b>Date</b>7 December 2026</div><div><b>Prepared by</b>Blinto</div></div>
+  </section>
+  <section class="slide" id="overview" aria-labelledby="t-overview">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <p class="kicker">How to read this review</p>
+    <h2 id="t-overview">We found 16 main problems and 18 smaller ones</h2>
+    <div class="keyrow"><div><span class="chip urgent">Urgent</span><p>Puts photos at risk or stops the main task.</p></div><div><span class="chip high">High</span><p>Causes confusion, wrong decisions or lost time.</p></div><div><span class="chip medium">Medium</span><p>Slows people down or chips away at trust.</p></div><div><span class="chip low">Low</span><p>Small polish points.</p></div></div>
+    <table class="glance-compact"><thead><tr><th>Where in the app</th><th class="n">Urgent</th><th class="n">High</th><th class="n">Medium</th><th class="n">Low</th></tr></thead><tbody><tr><td>Copying a card</td><td class="n">1</td><td class="n">4</td><td class="n">5</td><td class="n">1</td></tr><tr><td>Look and readability</td><td class="n zero">0</td><td class="n">2</td><td class="n zero">0</td><td class="n zero">0</td></tr><tr><td>While the copy runs</td><td class="n zero">0</td><td class="n">1</td><td class="n zero">0</td><td class="n">1</td></tr><tr><td>When something goes wrong</td><td class="n zero">0</td><td class="n">4</td><td class="n">1</td><td class="n zero">0</td></tr><tr><td>Connecting cloud storage</td><td class="n zero">0</td><td class="n zero">0</td><td class="n">2</td><td class="n">1</td></tr><tr><td>Across the whole app</td><td class="n zero">0</td><td class="n zero">0</td><td class="n">6</td><td class="n">5</td></tr><tr class="total"><td>Total</td><td class="n">1</td><td class="n">11</td><td class="n">14</td><td class="n">8</td></tr></tbody></table>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-01" aria-labelledby="t-f01">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">01</span><span class="chip urgent">Urgent</span><span class="where">Done screen, report, History</span></div>
+    <h2 id="t-f01">The success screen says every photo is safe, even when some did not arrive complete</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-01.png" alt="Done screen, report, History, with numbered markers described below"><div class="mark-box" style="left:5.31%; top:5.13%; width:24.78%; height:3.89%" aria-hidden="true"></div><div class="mark-box" style="left:85.40%; top:59.56%; width:8.85%; height:3.89%" aria-hidden="true"></div><div class="mark-box" style="left:85.40%; top:71.59%; width:8.85%; height:3.89%" aria-hidden="true"></div><span class="marker" style="left:2.48%; top:7.08%" aria-hidden="true">1</span><span class="marker" style="left:81.42%; top:61.50%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>&quot;Everything is in both places&quot;</li><li>Both drives show 956 of 956 with a tick</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>The done screen says &quot;Everything is in both places&quot;, with a tick next to each drive.</li><li>Nothing shows whether the photos were checked against the card, or what that check found.</li><li>In our test, 9 RAW and 2 JPEG photos had not arrived complete. They had normal names, so they looked fine.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>They trust the tick, format the card, and may only find out when a photo will not open.</p></section>
+        <section class="why"><h3>Why this is an experience problem</h3><p>Why some copies broke is a technical question. The experience problem is the message: it says the photos are safe, with nothing to check that against.</p></section>
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-02" aria-labelledby="t-f02">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Look and readability</span></div>
+    <div class="meta-row"><span class="fnum">02</span><span class="chip high">High</span><span class="where">Whole app</span></div>
+    <h2 id="t-f02">Important text is too faint or too small to read</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-a-01.png" alt="Whole app, with numbered markers described below"><div class="mark-box" style="left:5.39%; top:4.83%; width:31.38%; height:3.10%" aria-hidden="true"></div><div class="mark-box" style="left:10.18%; top:63.79%; width:39.52%; height:2.76%" aria-hidden="true"></div><div class="mark-box" style="left:5.39%; top:94.48%; width:52.22%; height:3.10%" aria-hidden="true"></div><span class="marker" style="left:2.51%; top:6.38%" aria-hidden="true">1</span><span class="marker" style="left:6.17%; top:65.17%" aria-hidden="true">2</span><span class="marker" style="left:2.51%; top:96.03%" aria-hidden="true">3</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>&quot;Stopped · 1 of 100 are safe&quot;</li><li>The folder each drive copied to</li><li>&quot;Nothing was removed&quot;, the reassurance line</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>One faint grey is used for &quot;Stopped · 1 of 100 are safe&quot;, folder paths, &quot;Nothing was removed&quot; and &quot;75 photos remaining&quot;.</li><li>It is well below the contrast needed for comfortable reading.</li><li>Many labels are also tiny, grey, spaced-out capitals, such as &quot;PLUG IN · PICK ROUTES · VERIFIED&quot;.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>The lines that say whether photos are safe are the hardest to read, especially outdoors or on a 13-inch MacBook.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-03" aria-labelledby="t-f03">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Look and readability</span></div>
+    <div class="meta-row"><span class="fnum">03</span><span class="chip high">High</span><span class="where">Whole app</span></div>
+    <h2 id="t-f03">The app does not adapt for people who need larger or clearer text</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-a-02.png" alt="Whole app, with numbered markers described below"><div class="mark-box" style="left:1.88%; top:6.21%; width:12.00%; height:3.22%" aria-hidden="true"></div><div class="mark-box" style="left:7.75%; top:16.44%; width:13.88%; height:3.45%" aria-hidden="true"></div><div class="mark-box" style="left:7.75%; top:30.80%; width:8.38%; height:3.45%" aria-hidden="true"></div><div class="mark-box" style="left:1.88%; top:56.09%; width:5.12%; height:2.99%" aria-hidden="true"></div><div class="mark-box" style="left:89.12%; top:56.09%; width:8.88%; height:2.99%" aria-hidden="true"></div><div class="mark-box" style="left:1.88%; top:94.02%; width:81.00%; height:3.68%" aria-hidden="true"></div><span class="marker" style="left:16.38%; top:7.82%" aria-hidden="true">1</span><span class="marker" style="left:24.50%; top:18.16%" aria-hidden="true">2</span><span class="marker" style="left:85.62%; top:95.86%" aria-hidden="true">3</span>
+        </div><span class="tag">Mac set to its largest text size</span></div>
+        <figcaption><ol><li>Section labels in tiny spaced-out capitals</li><li>Small grey text under each service</li><li>Labels under each guide, hard to read</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>With the Mac set to its largest text, Light mode or higher contrast, the app looks exactly the same.</li><li>There is no text size or contrast option inside the app either.</li><li>Screen readers hear &quot;Gear Shape&quot;, &quot;Alert&quot; and &quot;Grid 2x2&quot; instead of what buttons do. One button has no name.</li><li>Important buttons, such as Settings, Feedback and Wi-Fi, are small icons with no words next to them.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>On a 13-inch MacBook the text is already small, and people have no way to make it bigger or clearer. Those who use a screen reader cannot tell what the buttons do.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-04" aria-labelledby="t-f04">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">04</span><span class="chip high">High</span><span class="where">Welcome, card view, Workflows · first use</span></div>
+    <h2 id="t-f04">Copying a card to two drives the first time takes a lot of learning</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-03.png" alt="Welcome, card view, Workflows · first use, with numbered markers described below"><div class="mark-box" style="left:0.63%; top:1.77%; width:17.72%; height:53.10%" aria-hidden="true"></div><div class="mark-box" style="left:22.20%; top:33.63%; width:27.95%; height:30.09%" aria-hidden="true"></div><span class="marker" style="left:20.87%; top:9.73%" aria-hidden="true">1</span><span class="marker" style="left:52.76%; top:48.67%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>The card and drives sit in a side list</li><li>The main area offers cloud and network storage</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>With a card plugged in, the card and drives sit in a side list, while the main area offers cloud and network storage.</li><li>There is no &quot;copy this card&quot; button. Copying means building a &quot;workflow&quot; of connected boxes, and the route that worked was hidden in the File menu.</li><li>The first set-up took about 12 steps plus typed folder paths.</li><li>Once saved, a workflow runs from the Workflows panel with one click, so later shoots are quicker.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>The first session, often during the free trial, is when they decide whether SyncShot is for them. It starts with learning a tool before doing one simple job.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-05" aria-labelledby="t-f05">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">05</span><span class="chip high">High</span><span class="where">Workflow builder</span></div>
+    <h2 id="t-f05">Choosing which drive to copy to is hard to find and manual</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-08.png" alt="Workflow builder, with numbered markers described below"><div class="mark-box" style="left:57.53%; top:29.30%; width:41.10%; height:5.58%" aria-hidden="true"></div><div class="mark-box" style="left:57.53%; top:57.67%; width:41.10%; height:7.44%" aria-hidden="true"></div><div class="mark-box" style="left:57.53%; top:82.09%; width:41.10%; height:6.98%" aria-hidden="true"></div><span class="marker" style="left:53.56%; top:32.09%" aria-hidden="true">1</span><span class="marker" style="left:53.56%; top:61.40%" aria-hidden="true">2</span><span class="marker" style="left:53.56%; top:85.58%" aria-hidden="true">3</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>The drive is &quot;Any external HDD&quot;, not one you pick</li><li>The folder is a path you type</li><li>Where files will go reads &quot;(template error)&quot;</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>External drives cannot be picked from the folder browser.</li><li>The drive is set by typing a folder path into a &quot;path template&quot;.</li><li>Saved favourite drives do not appear where the copy is set up.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>They think &quot;my SSD and my backup stick&quot;, but have to type paths without seeing where files will go.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-06" aria-labelledby="t-f06">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">06</span><span class="chip high">High</span><span class="where">Workflows panel, workflow builder, Send panel</span></div>
+    <h2 id="t-f06">A copy starts without showing what will be copied where</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-04.png" alt="Workflows panel, workflow builder, Send panel, with numbered markers described below"><div class="mark-box" style="left:12.11%; top:26.84%; width:39.47%; height:20.00%" aria-hidden="true"></div><div class="mark-box" style="left:73.68%; top:27.37%; width:8.42%; height:14.74%" aria-hidden="true"></div><span class="marker" style="left:57.89%; top:36.84%" aria-hidden="true">1</span><span class="marker" style="left:77.89%; top:52.63%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>A saved workflow shows only its name and run count</li><li>Play starts the copy at once, with no check of the card or drives</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>Saved workflows are listed by name only. With several, nothing shows which card and drives each one uses.</li><li>Pressing play or Run starts at once. No screen shows which card and which drives will be used.</li><li>The card and drives only appear once the copy is already running, or by opening the workflow builder.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>With two cards and a few saved workflows, they press play and hope it is the right one. If it is not, they may copy the wrong card while believing the right one is safe.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-07" aria-labelledby="t-f07">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">07</span><span class="chip high">High</span><span class="where">Connections list</span></div>
+    <h2 id="t-f07">A second card in the camera does not appear, and both cards look the same</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/comp-f1-05.png" alt="Connections list, with numbered markers described below"><div class="mark-box" style="left:6.50%; top:48.86%; width:37.17%; height:11.14%" aria-hidden="true"></div><div class="mark-box" style="left:50.83%; top:49.55%; width:37.50%; height:10.00%" aria-hidden="true"></div><div class="mark-box" style="left:50.83%; top:84.77%; width:37.50%; height:10.23%" aria-hidden="true"></div><span class="marker" style="left:47.17%; top:54.43%" aria-hidden="true">1</span><span class="marker" style="left:91.67%; top:54.55%" aria-hidden="true">2</span><span class="marker" style="left:91.67%; top:89.89%" aria-hidden="true">3</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>With both cards in, only one is listed, as &quot;Untitled&quot;</li><li>Neither card shows a size, photo count or file type</li><li>Card 2 appears only after picking it from the File menu, with a drive icon</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>Our test: a Sony A7 III with two cards, one RAW and one JPEG.</li><li>Only one card was listed, as &quot;Untitled&quot;. Nothing mentioned the second.</li><li>We could only add it through File › Open Local Folder as Source, by finding the card&#x27;s folder in the Mac&#x27;s file window. It then appeared as &quot;Untitled 2&quot;, with a hard-drive icon.</li><li>Neither card shows a size, photo count or file type to tell them apart.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>Pros usually shoot to two cards, so seeing and picking both easily is part of the routine. Here they may copy one card and format both.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-08" aria-labelledby="t-f08">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">08</span><span class="chip medium">Medium</span><span class="where">Workflows</span></div>
+    <h2 id="t-f08">There are no ready-made starting points for newcomers</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-15.png" alt="Workflows, with numbered markers described below"><div class="mark-box" style="left:71.49%; top:8.77%; width:27.19%; height:13.16%" aria-hidden="true"></div><div class="mark-box" style="left:12.72%; top:43.86%; width:15.79%; height:24.56%" aria-hidden="true"></div><span class="marker" style="left:67.50%; top:15.35%" aria-hidden="true">1</span><span class="marker" style="left:8.73%; top:56.14%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>&quot;No workflows yet&quot;, with no templates or examples</li><li>A blank canvas with a single Start box</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>Workflows opens with &quot;No workflows yet&quot; and a blank canvas.</li><li>There are no templates or examples, such as &quot;card to two drives&quot;.</li><li>The guide videos do not play.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>Newcomers do not know where to begin, or build something that does not do what they meant.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-09" aria-labelledby="t-f09">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">09</span><span class="chip medium">Medium</span><span class="where">Workflow builder</span></div>
+    <h2 id="t-f09">The workflow view is fixed in place, so longer workflows run off the edge</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-16.png" alt="Workflow builder, with numbered markers described below"><div class="mark-box" style="left:89.25%; top:41.73%; width:10.53%; height:19.69%" aria-hidden="true"></div><div class="mark-box" style="left:81.43%; top:1.81%; width:18.42%; height:4.09%" aria-hidden="true"></div><span class="marker" style="left:86.09%; top:51.57%" aria-hidden="true">1</span><span class="marker" style="left:78.95%; top:3.86%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>The workflow carries on past the edge, out of sight</li><li>No zoom or &quot;fit to view&quot; control</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>Our test workflow, a card copied to two drives, is already wider than the window.</li><li>Dragging the empty canvas or scrolling does not shift the view.</li><li>There is no zoom or &quot;fit to view&quot; control on screen or in the menus.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>Once a workflow has more than a few steps, part of it cannot be seen, so they cannot check the whole route before a copy.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-10" aria-labelledby="t-f10">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Copying a card</span></div>
+    <div class="meta-row"><span class="fnum">10</span><span class="chip medium">Medium</span><span class="where">Destination lists</span></div>
+    <h2 id="t-f10">The card being copied is offered as a place to save the backup</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-07.png" alt="Destination lists, with numbered markers described below"><div class="mark-box" style="left:5.00%; top:40.50%; width:27.50%; height:9.00%" aria-hidden="true"></div><div class="mark-box" style="left:5.00%; top:54.00%; width:27.50%; height:9.00%" aria-hidden="true"></div><span class="marker" style="left:2.50%; top:45.00%" aria-hidden="true">1</span><span class="marker" style="left:2.50%; top:58.50%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>A read-only area of the camera, listed as a destination</li><li>The camera card itself, listed as a destination</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>The camera card and a read-only camera area are listed as destinations.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>One wrong click writes the backup onto the card they are about to format.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-11" aria-labelledby="t-f11">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>While the copy runs</span></div>
+    <div class="meta-row"><span class="fnum">11</span><span class="chip high">High</span><span class="where">Progress screen, done screen, across the app</span></div>
+    <h2 id="t-f11">The time left, totals and counts shown are not accurate</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-02.png" alt="Progress screen, done screen, across the app, with numbered markers described below"><div class="mark-box" style="left:5.16%; top:26.14%; width:15.56%; height:17.05%" aria-hidden="true"></div><div class="mark-box" style="left:84.44%; top:40.91%; width:7.11%; height:5.68%" aria-hidden="true"></div><span class="marker" style="left:2.49%; top:34.66%" aria-hidden="true">1</span><span class="marker" style="left:80.44%; top:43.75%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>1.7% of 956 photos copied</li><li>&quot;&lt; 1s left&quot;, here and throughout a copy that took over an hour</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>&quot;&lt; 1s left&quot; from start to finish on copies that took over an hour.</li><li>&quot;0 KB transferred&quot; for 18 GB.</li><li>Also &quot;5 connections ready&quot; with 6 listed, folders shown as &quot;0 KB&quot;, and &quot;1 run&quot; after two runs.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>They cannot plan around the copy, and start to doubt the numbers that matter.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-12" aria-labelledby="t-f12">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>When something goes wrong</span></div>
+    <div class="meta-row"><span class="fnum">12</span><span class="chip high">High</span><span class="where">Progress screen, Notifications</span></div>
+    <h2 id="t-f12">When a drive stalls or is unplugged, the app says little about what happened</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-13.png" alt="Progress screen, Notifications, with numbered markers described below"><div class="mark-box" style="left:86.61%; top:40.68%; width:8.48%; height:6.14%" aria-hidden="true"></div><div class="mark-box" style="left:8.57%; top:77.27%; width:53.57%; height:12.50%" aria-hidden="true"></div><span class="marker" style="left:82.59%; top:43.75%" aria-hidden="true">1</span><span class="marker" style="left:4.55%; top:83.52%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>&quot;Paused&quot;, with no reason and no drive named</li><li>The unplugged USB drive, with no message on its row</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>Our test: the USB stick stopped responding, then we pulled the cable.</li><li>The copy sat at 13.5% for over an hour with no message.</li><li>After the pull: &quot;Paused&quot;, with no reason and no drive named. Notifications said only &quot;USB Drive · Disconnected&quot;.</li><li>When the drive came back, nothing offered to continue, and there was no option to carry on with the SSD alone.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>Loose cables are common on location. They come back to a stalled copy and do not know why or what to do.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-13" aria-labelledby="t-f13">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>When something goes wrong</span></div>
+    <div class="meta-row"><span class="fnum">13</span><span class="chip high">High</span><span class="where">Stopped screen, report, History</span></div>
+    <h2 id="t-f13">After a stopped copy, the records of what arrived do not agree</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f1-14.png" alt="Stopped screen, report, History, with numbered markers described below"><div class="mark-box" style="left:45.45%; top:64.24%; width:51.70%; height:12.73%" aria-hidden="true"></div><div class="mark-box" style="left:5.68%; top:3.64%; width:25.00%; height:9.09%" aria-hidden="true"></div><span class="marker" style="left:41.48%; top:70.61%" aria-hidden="true">1</span><span class="marker" style="left:2.50%; top:8.18%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>History: 100 of 100 copied to both drives, with green ticks</li><li>The same run in the list, with 25 files</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>The stopped screen says &quot;1 of 100 are safe&quot;.</li><li>The USB row says &quot;25 / 100 delivered&quot;, but 21 of those were incomplete.</li><li>The report says &quot;No report for this run&quot;.</li><li>History shows &quot;100 copied of 100&quot; with green ticks.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>They cannot tell which photos to copy again.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-14" aria-labelledby="t-f14">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>When something goes wrong</span></div>
+    <div class="meta-row"><span class="fnum">14</span><span class="chip high">High</span><span class="where">History, Recent</span></div>
+    <h2 id="t-f14">After the app closes unexpectedly, there is no message and earlier reports cannot be found</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-l-04.png" alt="History, Recent, with numbered markers described below"><div class="mark-box" style="left:5.22%; top:45.89%; width:12.17%; height:9.47%" aria-hidden="true"></div><div class="mark-box" style="left:75.22%; top:10.53%; width:21.74%; height:8.42%" aria-hidden="true"></div><span class="marker" style="left:2.52%; top:50.63%" aria-hidden="true">1</span><span class="marker" style="left:71.22%; top:14.74%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>&quot;No completed runs yet&quot; after three copies</li><li>The workflow still shows that it has run</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>The app closed on its own, with no message.</li><li>On reopening, History and Recent said &quot;No recent runs yet&quot;, though three copies had been made.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>The proof that a card was backed up is gone when they need it.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-15" aria-labelledby="t-f15">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>When something goes wrong</span></div>
+    <div class="meta-row"><span class="fnum">15</span><span class="chip high">High</span><span class="where">Help menu, Welcome, feedback button</span></div>
+    <h2 id="t-f15">Help is hard to reach from inside the app</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-l-05.png" alt="Help menu, Welcome, feedback button, with numbered markers described below"><div class="mark-box" style="left:89.39%; top:39.11%; width:8.26%; height:4.44%" aria-hidden="true"></div><div class="mark-box" style="left:5.39%; top:45.56%; width:91.83%; height:38.22%" aria-hidden="true"></div><span class="marker" style="left:85.39%; top:41.33%" aria-hidden="true">1</span><span class="marker" style="left:2.52%; top:64.67%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>&quot;All guides&quot; opens a page that does not exist</li><li>The guide videos do not play</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>Help menu: &quot;Help isn&#x27;t available for SyncShot.&quot;</li><li>&quot;All guides&quot; opens a page that does not exist, and the guide videos do not play.</li><li>Feedback button: not ready yet.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>When stuck, there is nowhere to turn inside the app.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide finding" id="finding-16" aria-labelledby="t-f16">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>Connecting cloud storage</span></div>
+    <div class="meta-row"><span class="fnum">16</span><span class="chip medium">Medium</span><span class="where">Google Drive set-up</span></div>
+    <h2 id="t-f16">Connecting Google Drive jumps between app and browser with an unexplained security prompt</h2>
+    <div class="body">
+      <figure class="shot">
+        <div class="frame"><div class="pic">
+          <img src="screenshots/app/crop-f3-02.png" alt="Google Drive set-up, with numbered markers described below"><div class="mark-box" style="left:3.85%; top:81.05%; width:94.51%; height:5.26%" aria-hidden="true"></div><div class="mark-box" style="left:90.66%; top:92.98%; width:7.69%; height:4.56%" aria-hidden="true"></div><span class="marker" style="left:2.53%; top:83.68%" aria-hidden="true">1</span><span class="marker" style="left:86.65%; top:95.26%" aria-hidden="true">2</span>
+        </div><span class="tag">On a Mac</span></div>
+        <figcaption><ol><li>&quot;Personal Drive&quot; looks filled in, but is only a hint</li><li>Continue stays off until a name is typed</li></ol></figcaption>
+      </figure>
+      <div class="text">
+        <section><h3>What we found</h3><ul class="found"><li>The name field looks filled in, but Continue stays off until a name is typed.</li><li>Chrome asks &quot;syncshot.io wants to access other apps and services on this device&quot;, with no warning from SyncShot.</li><li>Back in the app, there is no &quot;connected&quot; message and no folder name.</li></ul></section>
+        <section><h3>What this means for photographers</h3><p>An alarming prompt at the moment they hand over their Google account.</p></section>
+        
+        
+      </div>
+    </div>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide" id="smaller" aria-labelledby="t-smaller">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <p class="kicker">Smaller things we noticed · 1 of 3</p>
+    <h2 id="t-smaller">Other things that slow photographers down</h2>
+    <table><thead><tr><th>What we noticed</th><th>Where</th><th>Priority</th></tr></thead><tbody><tr><td>The camera shows an orange warning, and &quot;See details&quot; says &quot;Couldn&#x27;t connect to the device&quot;, though both cards are ready to copy</td><td class="where">Side list › camera › See details</td><td><span class="chip medium">Medium</span></td></tr><tr><td>An unsaved workflow was lost when the window went full screen, with no warning and no way to get it back</td><td class="where">Workflow builder</td><td><span class="chip medium">Medium</span></td></tr><tr><td>Problems are explained only in a technical log. Notifications show drives being plugged in, not copy problems</td><td class="where">Log, Notifications</td><td><span class="chip medium">Medium</span></td></tr><tr><td>&quot;Cloud storage&quot; opens a technical Amazon S3 form, not a list of services. Someone looking for Google Drive may think it is missing</td><td class="where">Welcome › Cloud storage</td><td><span class="chip medium">Medium</span></td></tr><tr><td>Opening Settings pushes the window partly off the screen, and some panels are cut off on the right</td><td class="where">Settings</td><td><span class="chip medium">Medium</span></td></tr><tr><td>Email, name and a code are all required to try the app, with no skip. The code comes last, though the first screen says it follows the email</td><td class="where">Sign-up</td><td><span class="chip medium">Medium</span></td></tr></tbody></table>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide" id="smaller-2" aria-labelledby="t-smaller-2">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <p class="kicker">Smaller things we noticed · 2 of 3</p>
+    <h2 id="t-smaller-2">Other things that slow photographers down</h2>
+    <table><thead><tr><th>What we noticed</th><th>Where</th><th>Priority</th></tr></thead><tbody><tr><td>New users get no short tour after sign-up. The app opens on a Welcome screen whose guide videos do not play, so nothing shows where to copy a card or build a workflow</td><td class="where">First launch, Welcome</td><td><span class="chip medium">Medium</span></td></tr><tr><td>Sharing usage data is turned on from the start, and sign-up never mentions it</td><td class="where">Settings › Privacy</td><td><span class="chip medium">Medium</span></td></tr><tr><td>Settings says photos can be sent from the Finder right-click menu, but the option is not there and nothing explains how to turn it on</td><td class="where">Settings, Finder</td><td><span class="chip medium">Medium</span></td></tr><tr><td>The price is different in the app (12 US$ a year) and on the website ($49 a year)</td><td class="where">Settings › License</td><td><span class="chip medium">Medium</span></td></tr><tr><td>While copying, only one drive is shown at a time. Some drives have the wrong name: a USB stick shows as &quot;SD card&quot; and an SD card as &quot;SSD&quot;</td><td class="where">Progress screen, History</td><td><span class="chip low">Low</span></td></tr><tr><td>Sign-up says &quot;By continuing, you agree to our terms&quot;, but there is no link to read them</td><td class="where">Sign-up</td><td><span class="chip low">Low</span></td></tr></tbody></table>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide" id="smaller-3" aria-labelledby="t-smaller-3">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <p class="kicker">Smaller things we noticed · 3 of 3</p>
+    <h2 id="t-smaller-3">Other things that slow photographers down</h2>
+    <table><thead><tr><th>What we noticed</th><th>Where</th><th>Priority</th></tr></thead><tbody><tr><td>The &quot;Check Now&quot; button for updates shows no result, and the app menu has no &quot;Check for Updates&quot;</td><td class="where">Settings, menu bar</td><td><span class="chip low">Low</span></td></tr><tr><td>A crossed-out Wi-Fi icon in the title bar looks like the Mac has lost internet. Clicking it opens Settings instead</td><td class="where">Title bar</td><td><span class="chip low">Low</span></td></tr><tr><td>Some screens show code words meant for developers, such as &quot;mediumRole&quot; and &quot;{template error}&quot;</td><td class="where">Workflow builder, History</td><td><span class="chip low">Low</span></td></tr><tr><td>Some labels are cut off, such as &quot;…on the left, to bro…&quot;. In a smaller window they shrink to just &quot;S…&quot;</td><td class="where">Welcome, History, whole app</td><td><span class="chip low">Low</span></td></tr><tr><td>New boxes added to a workflow appear on top of each other and must be pulled apart by hand</td><td class="where">Workflow builder</td><td><span class="chip low">Low</span></td></tr><tr><td>After Google Drive is disconnected, its tab stays open, and the help text points to a &quot;+&quot; button that does not exist</td><td class="where">Cloud set-up</td><td><span class="chip low">Low</span></td></tr></tbody></table>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide" id="scope" aria-labelledby="t-scope">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <p class="kicker">What we looked at</p>
+    <h2 id="t-scope">We used SyncShot the way a working photographer would</h2>
+    <ul class="points"><li><b>Real cards</b><span>Two cards from a Sony A7 III, one RAW and one JPEG, copied to an SSD and a USB stick at the same time.</span></li><li><b>Things going wrong</b><span>A drive unplugged in the middle of a copy.</span></li><li><b>Cloud and settings</b><span>Google Drive connected, and every screen, menu and setting opened.</span></li><li><b>Mac accessibility settings</b><span>Light mode, larger text, higher contrast and keyboard only.</span></li><li><b>Every copy checked</b><span>Each copied photo compared with the original on the card afterwards.</span></li></ul>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide" id="estimate" aria-labelledby="t-estimate">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <p class="kicker">Design estimate</p>
+    <h2 id="t-estimate">Redesigning the app takes about 90 hours, or 3 weeks</h2>
+    <table class="glance-compact est"><thead><tr><th>Work</th><th class="n">Hours</th></tr></thead><tbody><tr><td>Feature modules (10)</td><td class="n">55 h</td></tr><tr><td>Shared work (kickoff, flow map, design system refresh, accessibility, hand-off)</td><td class="n">16 h</td></tr><tr><td>Project coordination (5%)</td><td class="n">4 h</td></tr><tr class="total"><td>Subtotal</td><td class="n">75 h</td></tr><tr><td>Buffer (20%)</td><td class="n">15 h</td></tr><tr class="total"><td>Total</td><td class="n">90 h</td></tr><tr><td>Calendar: one designer, 5 days a week, 6 hours a day (30 h a week)</td><td class="n">3 weeks</td></tr></tbody></table>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide" id="ideas" aria-labelledby="t-ideas">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <p class="kicker">Nice-to-have features</p>
+    <h2 id="t-ideas">Ideas we collected from interviews with professional photographers</h2>
+    <ul class="points"><li><b>Pick the keepers while the card copies</b><span>Every photo goes to the backup drives; only the chosen ones go to the editing drive, such as an NVMe drive or a NAS. Pick by hand from previews during the copy, or let AI suggest the best of 3 to 5 similar shots: everyone in focus, eyes open, looking at the camera.</span></li><li><b>Sort and rename across cameras</b><span>When two or more photographers cover an event, camera clocks rarely match. Using camera details, time and location, the app could line up photos and videos of the same moment from different angles, keep indoor and outdoor sets apart, and rename them as one set.</span></li><li><b>Message on the phone when it is done</b><span>At an event the laptop is often left alone. A note such as &quot;Card 1 copied and checked on 2 drives&quot; means no need to keep checking the screen.</span></li><li><b>Remember cards already copied</b><span>When the same card is used over several days, the app copies only the new photos and skips the ones already safe on the drives.</span></li></ul>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+  <section class="slide band closing" id="next" aria-labelledby="t-next">
+    <div class="slide-head"><svg class="logo" role="img" aria-label="Blinto"><use href="#blinto-logo"/></svg><span>SyncShot</span></div>
+    <h2 id="t-next">Let&#x27;s walk through what this means for SyncShot&#x27;s next release</h2>
+    <p class="contact"><b>Blinto</b><br>Blinto</p>
+    <div class="slide-foot"><span>SyncShot · Mac app experience review</span><span class="num"></span></div>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Slides">
+  <button type="button" data-go="prev" aria-label="Previous slide">‹</button>
+  <span class="count" aria-hidden="true"></span>
+  <button type="button" data-go="next" aria-label="Next slide">›</button>
+</nav>
+
+<script>
+(() => {
+  document.body.classList.remove('no-js'); document.documentElement.classList.add('js');
+  const slides = [...document.querySelectorAll('.slide')];
+  const total = slides.length;
+  const pad = n => String(n).padStart(2, '0');
+  slides.forEach((s, k) => { const n = s.querySelector('.slide-foot .num'); if (n) n.textContent = `${pad(k + 1)} / ${pad(total)}`; });
+  const count = document.querySelector('.count'), bar = document.querySelector('.progress'), live = document.querySelector('.live');
+  let i = Math.max(0, slides.findIndex(s => '#' + s.id === location.hash));
+  function show(n, announce) {
+    i = Math.min(total - 1, Math.max(0, n));
+    slides.forEach((s, k) => s.classList.toggle('is-current', k === i));
+    count.textContent = `${i + 1} / ${total}`;
+    bar.style.width = `${((i + 1) / total) * 100}%`;
+    if (slides[i].id) history.replaceState(null, '', '#' + slides[i].id);
+    if (announce) {
+      const h = slides[i].querySelector('h1, h2');
+      live.textContent = `Slide ${i + 1} of ${total}: ${h ? h.textContent.trim() : ''}`;
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    }
+  }
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' '], prev = ['ArrowLeft', 'ArrowUp', 'PageUp'];
+    if (next.includes(e.key)) { e.preventDefault(); show(i + 1, true); }
+    else if (prev.includes(e.key)) { e.preventDefault(); show(i - 1, true); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0, true); }
+    else if (e.key === 'End') { e.preventDefault(); show(total - 1, true); }
+  });
+  document.querySelector('[data-go=prev]').addEventListener('click', () => show(i - 1, true));
+  document.querySelector('[data-go=next]').addEventListener('click', () => show(i + 1, true));
+  window.addEventListener('hashchange', () => { const k = slides.findIndex(s => '#' + s.id === location.hash); if (k >= 0 && k !== i) show(k, true); });
+  const controls = document.querySelector('.controls'); let hideT;
+  document.addEventListener('mousemove', () => { controls.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => controls.classList.remove('show'), 2500); });
+  show(i, false);
+})();
+</script>
+</body>
+</html>
