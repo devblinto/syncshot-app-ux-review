@@ -1,6 +1,6 @@
 # SyncShot for Mac: UI and UX review
 
-Blinto's client deck for SyncShot 0.5.21 on macOS, 7 December 2026. 25 slides: 16 main findings, 18 smaller ones, a design estimate and nice-to-have feature ideas.
+Blinto's client deck for SyncShot 0.5.21 on macOS, 8 December 2026. 25 slides: 16 main findings, 18 smaller ones, a design estimate and nice-to-have feature ideas.
 
 ## View it
 
